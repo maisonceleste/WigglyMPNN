@@ -84,6 +84,8 @@ def main(args):
                         dropout=args.dropout, 
                         augment_eps=args.backbone_noise)
     model.to(device)
+    if device.type == 'cuda':
+        torch.cuda.reset_peak_memory_stats(device)
 
 
     if PATH:
@@ -302,6 +304,10 @@ def main(args):
             f.write(f"test_pearson: {pearson_text}\n")
             f.write(f"test_spearman: {spearman_text}\n")
         print(f"test (best epoch {best_checkpoint['epoch']}): mse={test_mse:.4f}, mae={test_mae:.4f}, rmse={test_rmse:.4f}, pearson={pearson_text}, spearman={spearman_text}")
+        if device.type == 'cuda':
+            peak_allocated_gib = torch.cuda.max_memory_allocated(device) / (1024 ** 3)
+            peak_reserved_gib = torch.cuda.max_memory_reserved(device) / (1024 ** 3)
+            print(f"CUDA peak memory: allocated={peak_allocated_gib:.2f} GiB, reserved={peak_reserved_gib:.2f} GiB")
 
 
 if __name__ == "__main__":
